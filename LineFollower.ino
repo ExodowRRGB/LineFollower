@@ -1,8 +1,12 @@
 #include "L298N.h"
+#include "irsensor.h"
 
+motor left;
+irsensor ir1;
 
 void setup(){
-	motor left;
+	Serial.begin(9600);
+	ir1.init(7);
 	left.init(9, 2, 3);
 	left.setspeed(120);
 	left.forward();
@@ -11,5 +15,6 @@ void setup(){
 
 
 void loop(){
-
+Serial.println(ir1.value());
+delay(1000);
 }
