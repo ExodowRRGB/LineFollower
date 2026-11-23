@@ -3,10 +3,7 @@
 
 void setup(){
 	motor left;
-	left.EN  =  9;
-	left.IN1 = 2;
-	left.IN2 = 3;
-	left.init();
+	left.init(9, 2, 3);
 	left.setspeed(120);
 	left.forward();
 }
@@ -14,6 +11,5 @@ void setup(){
 
 
 void loop(){
-
 
 }

@@ -3,7 +3,10 @@
 
 
 
-void motor::init() {
+void motor::init(int a, int b,int c) {
+	EN = a;
+	IN1 = b;
+	IN2 = c;
 	pinMode(IN1, OUTPUT);
 	pinMode(IN2, OUTPUT);
 	pinMode(EN, OUTPUT);
