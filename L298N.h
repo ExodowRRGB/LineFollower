@@ -1,5 +1,5 @@
-#ifndef STUDENT_H
-#define STUDENT_H
+#ifndef L298N_H
+#define L298N_H
 
 class motor {
 private:
