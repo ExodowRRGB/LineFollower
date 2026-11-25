@@ -6,7 +6,9 @@ private:
         int PIN;
 public:
         void init(int PIN);
-        int value();
+        int valued();
+	float valuea(int ground, int line);
+
 };
 
 #endif
