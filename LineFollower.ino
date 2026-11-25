@@ -20,14 +20,17 @@ void setup(){
 
 
 void loop(){
+	if(irleft + ircenter + irright == 0){
+		car.setmotor(-255,255);
+	}
 	car.setmotor(255,255);
 	if(irleft.value()){
-		car.setmotor(120,255);
+		car.setmotor(70,255);
 		while(!ircenter.value());
 	}
 
-if(irright.value()){
-	car.setmotor(255,120);
-	while(!ircenter.value());
-}
+	if(irright.value()){
+		car.setmotor(255,70);
+		while(!ircenter.value());
+	}
 }

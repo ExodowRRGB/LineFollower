@@ -8,8 +8,10 @@ void irsensor::init(int a) {
 	pinMode(PIN, INPUT);
 }
 
-int irsensor::value() {
+int irsensor::valued() {
 	return digitalRead(PIN);
 }
-
+int irsensor::valued() {
+	return analogRead(PIN);
+}
 
