@@ -10,6 +10,7 @@
 
 #define recoveryspeed 100
 
+#define tau 0.045
 float dt;
 float derivitate = 0;
 float integral = 0;
@@ -60,6 +61,7 @@ void loop(){
 	C = irright.valuea(ground, line);
 	sum = L + R + C;
 	error = (R - L) / sum;
+
 	if (sum <  0.07){
 		integral = 0;
 		derivitate = 0;
@@ -75,7 +77,7 @@ void loop(){
     if(!isLost){
         rawDerivative = (error - previousError) / dt;
     }
-	derivitate = derivitate + dt / (0.045 + dt) * (rawDerivative - derivitate);
+	derivitate = derivitate + ( dt / (tau + dt) )* (rawDerivative - derivitate);
 
 
 
