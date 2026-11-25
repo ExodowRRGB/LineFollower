@@ -11,7 +11,8 @@ void irsensor::init(int a) {
 int irsensor::valued() {
 	return digitalRead(PIN);
 }
-int irsensor::valued() {
-	return analogRead(PIN);
+float irsensor::valuea(int ground, int line) {
+	float value = (float)(analogRead(A0) - ground)/(line - ground);
+	return constrain(value,0.0f,1.0f);
 }
 
