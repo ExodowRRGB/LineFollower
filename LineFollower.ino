@@ -1,12 +1,18 @@
 #include "irsensor.h"
 #include "setmotor.h"
 
-#define ground 50
-#define line 500
+#define lground 58
+#define lline 780
+#define cground 96
+#define cline 500
+#define rground 85
+#define rline 650
 
-#define Kp 125
-#define Ki 8
-#define Kd 10
+
+
+#define Kp 10
+#define Ki 1
+#define Kd 1
 
 #define recoveryspeed 100
 
@@ -23,7 +29,7 @@ unsigned long previousTime;
 float L,R,C;
 float sum;
 
-#define basespeed 200
+#define basespeed 70
 
 
 irsensor irleft;
@@ -40,11 +46,11 @@ int lastSide = 1;
 
 void setup(){
 	Serial.begin(9600);
-	car.init(9,10,5,6,7,8);
+	car.init(9,10,6,5,8,7);
 	irleft.init(A0);
 	ircenter.init(A1);
 	irright.init(A2);
-	
+	 Serial.println("Booted up");
 	previousTime = micros();
 }
 
@@ -56,11 +62,23 @@ void loop(){
 	dt = (curentTime - previousTime) * 1e-6f;
 	previousTime = curentTime;
 
-	L = irleft.valuea(ground, line);
-	R = ircenter.valuea(ground, line);
-	C = irright.valuea(ground, line);
+	L = irleft.valuea(lground, lline);
+	C = ircenter.valuea(cground, cline);
+	R = irright.valuea(rground, rline);
 	sum = L + R + C;
 	error = (R - L) / sum;
+ 	
+	/*Serial.print("L=");
+ 	Serial.print(L);
+	Serial.print(";C=");
+	Serial.print(C);
+	Serial.print(";R=");
+	Serial.println(R);
+	
+	Serial.print("Error=");
+ 	Serial.println(error);
+
+	delay(500);*/
 
 	if (sum <  0.07){
 		integral = 0;

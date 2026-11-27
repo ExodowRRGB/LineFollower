@@ -12,7 +12,7 @@ int irsensor::valued() {
 	return digitalRead(PIN);
 }
 float irsensor::valuea(int ground, int line) {
-	float value = (float)(analogRead(A0) - ground)/(line - ground);
+	float value = (float)(analogRead(PIN) - ground)/(line - ground);
 	return constrain(value,0.0f,1.0f);
 }
 
