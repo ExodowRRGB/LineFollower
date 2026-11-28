@@ -158,13 +158,13 @@ void loop(){
 					switch(parseCommand(cmd)){
 						case STOP:
 							halt = 1;
-							Serial.println("Started the engine");
+							Serial.println("Stopped the engine");
 							car.setmotor(0 ,0);
 							halt = 0;
 							flushSerialBuff();
 							break;
 						case START:
-							Serial.println("Stopped the engine");
+							Serial.println("Started the engine");
 							halt = 1;
 							flushSerialBuff();
 							break;
