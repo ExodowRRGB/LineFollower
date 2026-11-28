@@ -81,19 +81,19 @@ void flushSerialBuff(){
 #define GET 1
 #define START 2
 #define STOP 3
-#define IDK 4
+#define IDK -1
 
-#define VKp 0 
-#define VKi 1
-#define VKd 2
-#define Vbasespeed 3
-#define Vrecoveryspeed 4
-#define Vtau 5
+#define VKp 4
+#define VKi 5
+#define VKd 6
+#define Vbasespeed 7
+#define Vrecoveryspeed 8
+#define Vtau 9
 
-#define rootMENU 0
-#define GETMENU 1
-#define SETMENU 2
-#define SETVALUEMENU 3
+#define rootMENU 10
+#define GETMENU 11
+#define SETMENU 12
+#define SETVALUEMENU 13
 
 int menu = rootMENU;
 int vtoset = -1;
@@ -149,7 +149,7 @@ void loop(){
 		if (c == '\r') continue;
 		if (c == ' ' or c == '\n') {
 			cmd[i]='\0';
-
+			Serial.println(cmd);
 			switch(menu){ 
 				case rootMENU:
 					switch(parseCommand(cmd)){
@@ -225,8 +225,9 @@ void loop(){
 					}
 						
 					}
-			}
 			i = 0;
+			}
+			
 		if (i < sizeof(cmd) - 1) {
             cmd[i++] = c;
     	}
