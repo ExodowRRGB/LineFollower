@@ -205,6 +205,9 @@ void loop(){
 							Serial.print("tau= ");
 							Serial.println(tau);
 							break;
+						case IDK:
+							flushSerialBuff();
+							break;
 						
 					}
 					flushSerialBuff();
@@ -244,6 +247,9 @@ void loop(){
 							tau = atoi(cmd);
 							Serial.print("Set tau= ");
 							Serial.println(tau);
+							break;
+						case IDK:
+							flushSerialBuff();
 							break;
 						
 					}
