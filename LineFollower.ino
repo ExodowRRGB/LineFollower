@@ -1,5 +1,9 @@
 #include "irsensor.h"
 #include "setmotor.h"
+#ifdef DEBUG
+#include <string.h>
+#endif
+
 
 #define lground 58
 #define lline 780
@@ -10,13 +14,32 @@
 
 
 
-#define Kp 10
-#define Ki 1
-#define Kd 1
 
-#define recoveryspeed 100
+#ifdef DEBUG
 
-#define tau 0.045
+	float Kp = 7;
+	float Ki = 2;
+	float Kd = 1;
+
+	float recoveryspeed = 100;
+	float basespeed = 120;
+
+	float tau = 0.045;
+
+	int halt = 0;
+#else
+	#define Kp 7
+	#define Ki 2
+	#define Kd 1
+
+	#define basespeed 120
+	#define recoveryspeed 100
+
+	#define tau 0.045
+
+
+#endif
+
 float dt;
 float derivitate = 0;
 float integral = 0;
@@ -29,7 +52,7 @@ unsigned long previousTime;
 float L,R,C;
 float sum;
 
-#define basespeed 70
+
 
 
 irsensor irleft;
@@ -44,19 +67,174 @@ float correction;
 int isLost = 1;
 int lastSide = 1;
 
+
+
+#ifdef DEBUG
+
+void flushSerialBuff(){
+	while(Serial.available() > 0){
+		Serial.read();
+	}
+}
+
+#define SET 0
+#define GET 1
+#define START 2
+#define STOP 3
+#define IDK 4
+
+#define VKp 0 
+#define VKi 1
+#define VKd 2
+#define Vbasespeed 3
+#define Vrecoveryspeed 4
+#define Vtau 5
+
+#define rootMENU 0
+#define GETMENU 1
+#define SETMENU 2
+#define SETVALUEMENU 3
+
+int menu = rootMENU;
+int vtoset = -1;
+
+int parseCommand(const char* cmd) {
+    if (!strcmp(cmd, "set")) return SET;
+	if (!strcmp(cmd, "get")) return GET;
+	if (!strcmp(cmd, "start")) return START;
+    if (!strcmp(cmd, "stop")) return STOP;
+	if (!strcmp(cmd, "Kp")) return VKp;
+	if (!strcmp(cmd, "Ki")) return VKi;
+	if (!strcmp(cmd, "Kd")) return VKd;
+	if (!strcmp(cmd, "basespeed")) return Vbasespeed;
+	if (!strcmp(cmd, "recoveryspeed")) return Vrecoveryspeed;
+	if (!strcmp(cmd, "tau")) return Vtau;
+
+    return IDK;
+}
+
+#endif
+
+
+
+
+
+
+
+
 void setup(){
-	Serial.begin(9600);
+#ifdef DEBUG
+	Serial.begin(115200);
+#endif
 	car.init(9,10,6,5,8,7);
 	irleft.init(A0);
 	ircenter.init(A1);
 	irright.init(A2);
-	 Serial.println("Booted up");
+#ifdef DEBUG
+	Serial.println("Booted up");
+#endif
 	previousTime = micros();
 }
-
-
+#ifdef DEBUG
+int i = 0;
+char cmd[64];
+char c;
+#endif
 
 void loop(){
+
+#ifdef DEBUG
+	 while (Serial.available() > 0) {
+        c = Serial.read();
+		if (c == '\r') continue;
+		if (c == ' ' or c == '\n') {
+			cmd[i]='\0';
+
+			switch(menu){ 
+				case rootMENU:
+					switch(parseCommand(cmd)){
+						case STOP:
+							Serial.println("Started the engine");
+						car.setmotor(0 ,0);
+							halt = 0;
+							flushSerialBuff();
+						case START:
+							Serial.println("Stopped the engine");
+							halt = 1;
+							flushSerialBuff();
+						case GET:
+							menu = GETMENU;
+						case SET:
+							menu = SETMENU;
+						case IDK:
+							flushSerialBuff();
+					}
+				case GETMENU:
+					switch(parseCommand(cmd)){
+						case VKp:
+							Serial.print("kp= ");
+							Serial.println(Kp);
+						case VKi:
+							Serial.print("Ki= ");
+							Serial.println(Ki);
+						case VKd:
+							Serial.print("Kd= ");
+							Serial.println(Kd);
+						case Vbasespeed:
+							Serial.print("basespeed= ");
+							Serial.println(basespeed);
+						case Vrecoveryspeed:
+							Serial.print("Vk= recoveryspeed");
+							Serial.println(recoveryspeed);
+						case Vtau:
+							Serial.print("tau= ");
+							Serial.println(tau);
+						
+					}
+					flushSerialBuff();
+				case SETMENU:
+					menu = SETVALUEMENU;
+					vtoset = parseCommand(cmd);
+				case SETVALUEMENU:
+					switch(vtoset){
+						case VKp:
+							Kp = atoi(cmd);
+							Serial.print("Set Kp= ");
+							Serial.println(Kp);
+						case VKi:
+							Ki = atoi(cmd);
+							Serial.print("Set Ki= ");
+							Serial.println(Ki);
+						case VKd:
+							Kd = atoi(cmd);
+							Serial.print("Set Kd= ");
+							Serial.println(Kd);
+						case Vbasespeed:
+							basespeed = atoi(cmd);
+							Serial.print("Set basespeed= ");
+							Serial.println(basespeed);
+						case Vrecoveryspeed:
+							recoveryspeed = atoi(cmd);
+							Serial.print("Set recoveryspeed= ");
+							Serial.println(recoveryspeed);
+						case Vtau:
+							tau = atoi(cmd);
+							Serial.print("Set tau= ");
+							Serial.println(tau);
+						
+					}
+						
+					}
+			}
+			i = 0;
+		}
+	if (i < sizeof(cmd) - 1) {
+            cmd[i++] = c;
+    }
+
+		
+    
+#endif
 
 	curentTime = micros();
 	dt = (curentTime - previousTime) * 1e-6f;
@@ -85,7 +263,13 @@ void loop(){
 		derivitate = 0;
 		isLost = 1;
 		correction = recoveryspeed * lastSide;
+#ifdef DEBUG
+		if (halt) {
+#endif
 		car.setmotor((int)constrain(basespeed * 0.5 + correction, -255, 255) ,(int)constrain(basespeed * 0.5 - correction, -255, 255));
+#ifdef DEBUG
+		}
+#endif
 		return;
 	}
 	if (abs(error) > 0.04) {
@@ -104,26 +288,14 @@ void loop(){
 	
 	correction = Kp * error + Ki * integral + Kd * derivitate;
 
-	car.setmotor((int)constrain(basespeed + correction, -255, 255) ,(int)constrain(basespeed - correction, -255, 255));
-	
-
-
+#ifdef DEBUG
+	if (halt) {
+#endif
+		car.setmotor((int)constrain(basespeed + correction, -255, 255) ,(int)constrain(basespeed - correction, -255, 255));
+#ifdef DEBUG
+	}
+#endif
 	isLost = 0;
 	previousError = error;
-	/*if(irleft + ircenter + irright == 0){
-		car.setmotor(-255,255);
-	}
-	car.setmotor(255,255);
-	if(irleft.value()){
-		car.setmotor(70,255);
-		while(!ircenter.value());
-	}
-
-	if(irright.value()){
-		car.setmotor(255,70);
-		while(!ircenter.value());
-	}*/
-//Serial.println(irleft.valuea(ground ,line));
-//delay(200);
 
 }
