@@ -227,10 +227,11 @@ void loop(){
 					}
 			}
 			i = 0;
-		}
-	if (i < sizeof(cmd) - 1) {
+		if (i < sizeof(cmd) - 1) {
             cmd[i++] = c;
-    }
+    	}
+		}
+	
 
 		
     
