@@ -72,6 +72,7 @@ int lastSide = 1;
 #ifdef DEBUG
 
 void flushSerialBuff(){
+	menu = rootMENU;
 	while(Serial.available() > 0){
 		Serial.read();
 	}
@@ -156,8 +157,7 @@ void loop(){
 						case STOP:
 							halt = 1;
 							Serial.println("Started the engine");
-							break;
-						car.setmotor(0 ,0);
+							car.setmotor(0 ,0);
 							halt = 0;
 							flushSerialBuff();
 							break;
@@ -248,6 +248,7 @@ void loop(){
 					break;
 					}
 			i = 0;
+			continue;
 			}
 			
 		if (i < sizeof(cmd) - 1) {
