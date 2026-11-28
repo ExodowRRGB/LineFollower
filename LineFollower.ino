@@ -207,8 +207,8 @@ void loop(){
 							break;
 						
 					}
-					break;
 					flushSerialBuff();
+					break;
 				case SETMENU:
 					menu = SETVALUEMENU;
 					vtoset = parseCommand(cmd);
@@ -247,6 +247,7 @@ void loop(){
 							break;
 						
 					}
+					flushSerialBuff();
 					break;
 					}
 			i = 0;
