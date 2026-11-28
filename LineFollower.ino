@@ -71,12 +71,7 @@ int lastSide = 1;
 
 #ifdef DEBUG
 
-void flushSerialBuff(){
-	menu = rootMENU;
-	while(Serial.available() > 0){
-		Serial.read();
-	}
-}
+
 
 #define SET 0
 #define GET 1
@@ -98,6 +93,13 @@ void flushSerialBuff(){
 
 int menu = rootMENU;
 int vtoset = -1;
+
+void flushSerialBuff(){
+	menu = rootMENU;
+	while(Serial.available() > 0){
+		Serial.read();
+	}
+}
 
 int parseCommand(const char* cmd) {
     if (!strcmp(cmd, "set")) return SET;
