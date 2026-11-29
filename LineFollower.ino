@@ -5,34 +5,34 @@
 #endif
 
 
-#define lground 58
-#define lline 780
-#define cground 96
-#define cline 500
-#define rground 85
-#define rline 650
+#define lground 40
+#define lline 500
+#define cground 100
+#define cline 550
+#define rground 60
+#define rline 700
 
 
 
 
 #ifdef DEBUG
 
-	float Kp = 7;
-	float Ki = 2;
-	float Kd = 1;
+	float Kp = 75;
+	float Ki = 20;
+	float Kd = 30;
 
-	float recoveryspeed = 100;
-	float basespeed = 120;
+	float recoveryspeed = 80;
+	float basespeed = 100;
 
 	float tau = 0.045;
 
 	int halt = 0;
 #else
-	#define Kp 7
-	#define Ki 2
-	#define Kd 1
+	#define Kp 75
+	#define Ki 20
+	#define Kd 30
 
-	#define basespeed 120
+	#define basespeed 80
 	#define recoveryspeed 100
 
 	#define tau 0.045
@@ -77,6 +77,7 @@ int lastSide = 1;
 #define GET 1
 #define START 2
 #define STOP 3
+#define DEBUGMODE 4
 #define IDK -1
 
 #define VKp 4
@@ -90,6 +91,8 @@ int lastSide = 1;
 #define GETMENU 11
 #define SETMENU 12
 #define SETVALUEMENU 13
+
+int debugon = 0;
 
 int menu = rootMENU;
 int vtoset = -1;
@@ -106,7 +109,8 @@ int parseCommand(const char* cmd) {
 	if (!strcmp(cmd, "get")) return GET;
 	if (!strcmp(cmd, "start")) return START;
     if (!strcmp(cmd, "stop")) return STOP;
-	if (!strcmp(cmd, "Kp")) return VKp;
+    if (!strcmp(cmd, "debug")) return DEBUGMODE;
+    if (!strcmp(cmd, "Kp")) return VKp;
 	if (!strcmp(cmd, "Ki")) return VKi;
 	if (!strcmp(cmd, "Kd")) return VKd;
 	if (!strcmp(cmd, "basespeed")) return Vbasespeed;
@@ -157,7 +161,6 @@ void loop(){
 				case rootMENU:
 					switch(parseCommand(cmd)){
 						case STOP:
-							halt = 1;
 							Serial.println("Stopped the engine");
 							car.setmotor(0 ,0);
 							halt = 0;
@@ -168,6 +171,18 @@ void loop(){
 							halt = 1;
 							flushSerialBuff();
 							break;
+            case DEBUGMODE:
+              if(debugon){
+                Serial.println("Stopped debug log");
+                debugon = 0;
+              } else {
+                Serial.println("Started debug log");
+                debugon = 1;
+                car.setmotor(0,0);
+                halt = 0;
+              }
+              flushSerialBuff();
+              break;
 						case GET:
 							menu = GETMENU;
 							break;
@@ -278,19 +293,41 @@ void loop(){
 	C = ircenter.valuea(cground, cline);
 	R = irright.valuea(rground, rline);
 	sum = L + R + C;
-	error = (R - L) / sum;
+	error = (R - L) / (float)sum;
  	
-	/*Serial.print("L=");
- 	Serial.print(L);
-	Serial.print(";C=");
-	Serial.print(C);
-	Serial.print(";R=");
-	Serial.println(R);
-	
-	Serial.print("Error=");
- 	Serial.println(error);
+#ifdef DEBUG
+if(debugon){
+  int A0L = analogRead(A0);
+  int A1C = analogRead(A1);
+  int A2R = analogRead(A2);
 
-	delay(500);*/
+  Serial.print(" A0L: ");
+  Serial.print(A0L);
+  Serial.print(" | A1C: ");
+  Serial.print(A1C);
+  Serial.print(" | A2R: ");
+  Serial.print(A2R);
+
+  Serial.print("|-----| L: ");
+  Serial.print(L);
+
+  Serial.print(" | C: ");
+  Serial.print(C);
+
+  Serial.print(" | R: ");
+  Serial.print(R);
+
+  Serial.print("|-----| Sum =");
+  Serial.print(sum);
+
+  Serial.print("| error=");
+  Serial.println(error);
+  delay(200);
+  return;
+}
+#endif
+
+
 
 	if (sum <  0.07){
 		integral = 0;
