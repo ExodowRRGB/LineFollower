@@ -97,7 +97,7 @@ void loop(){
 #ifdef DEBUG
 		if (halt) {
 #endif
-		car.setmotor((int)constrain(basespeed * 0.5 + correction, -255, 255) ,(int)constrain(basespeed * 0.5 - correction, -255, 255));
+		car.setmotor((int)constrain(correction, -255, 255) ,(int)constrain(-correction, -255, 255));
 #ifdef DEBUG
 		}
 #endif
