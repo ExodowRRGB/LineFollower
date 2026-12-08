@@ -5,6 +5,7 @@
 HC_SR04* HC_SR04::instance = nullptr;
 
 void HC_SR04::init(int a, int b) {
+	instance = this;
 	trigPin = a;
 	echoPin = b;
 	pinMode(trigPin, OUTPUT);
