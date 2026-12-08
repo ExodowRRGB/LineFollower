@@ -1,15 +1,20 @@
 #include <Arduino.h>
 #include "HC_SR04.h"
+#include <util/atomic.h>
 
-
+HC_SR04* HC_SR04::instance = nullptr;
 
 void HC_SR04::init(int a, int b) {
 	trigPin = a;
 	echoPin = b;
-	pinMode(trigPin, INPUT);
-	pinMode(echoPin, OUTPUT);
+	pinMode(trigPin, OUTPUT);
+	pinMode(echoPin, INPUT);
 	digitalWrite(trigPin, LOW);
-	attachInterrupt(digitalPinToInterrupt(echoPin),interrupt, CHANGE);
+	attachInterrupt(digitalPinToInterrupt(echoPin),Interwrapper, CHANGE);
+}
+
+void HC_SR04::Interwrapper() {
+    instance->interrupt();
 }
 
 float HC_SR04::distance() {
@@ -28,7 +33,7 @@ void HC_SR04::tick() {
   	}
 }
 
-void interrupt(){
+void HC_SR04::interrupt(){
 if (digitalRead(echoPin) == HIGH) {
     startTime = micros();            
   } else {

@@ -7,12 +7,16 @@ private:
         int echoPin;
         unsigned long lastTrigger = 0;
         unsigned long startTime;
-        float dist = 1000.0f;
+        float d = 1000.0f;
+        volatile unsigned long duration;
+        void interrupt();
+        static HC_SR04* instance;
+        static void Interwrapper();
+        
 
 public:
         void init(int trigPin, int echoPin);
-        int distance();
-        int dlessthan(int d); 
+        float distance();
         void tick();
 };
 

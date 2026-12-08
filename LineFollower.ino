@@ -1,6 +1,6 @@
 #include "irsensor.h"
 #include "setmotor.h"
-
+#include "HC_SR04.h"
 
 #define lground 40
 #define lline 500
@@ -25,6 +25,8 @@
 	#define recoveryspeed 100
 	#define tau 0.045
 #endif
+
+int blockaheadreturbphase = 0;
 
 float dt;
 float derivitate = 0;
@@ -52,17 +54,18 @@ int lastSide = 1;
 #include "debug/debugdec.inc"
 #endif
 
+HC_SR04 ultras;
+
 void setup(){
 #ifdef DEBUG
 	Serial.begin(115200);
+	Serial.println("Booted up");
 #endif
 	car.init(9,10,6,5,8,7);
 	irleft.init(A0);
 	ircenter.init(A1);
 	irright.init(A2);
-#ifdef DEBUG
-	Serial.println("Booted up");
-#endif
+	ultras.init(2,3);
 	previousTime = micros();
 }
 #ifdef DEBUG
@@ -75,6 +78,9 @@ void loop(){
 #ifdef DEBUG
 	 #include "debug/debloop.inc"
 #endif
+	ultras.tick();
+
+
 	curentTime = micros();
 	dt = (curentTime - previousTime) * 1e-6f;
 	previousTime = curentTime;
@@ -88,6 +94,40 @@ void loop(){
 #ifdef DEBUG
 	#include "debloop2.inc"
 #endif
+
+	if(ultras.distance() <= 12.0f ){
+		blockaheadreturbphase = 1;
+		integral = 0;
+		derivitate = 0;
+		isLost = 1;
+	}
+	if(blockaheadreturbphase == 1){
+		#ifdef DEBUG
+		if (halt) {
+#endif
+		car.setmotor((int)constrain(recoveryspeed, -255, 255) ,(int)constrain(-recoveryspeed, -255, 255));
+#ifdef DEBUG
+		}
+#endif
+		if (error < 0.07){
+			blockaheadreturbphase = 2;
+		}
+	return;
+	}
+	if(blockaheadreturbphase == 2){
+		#ifdef DEBUG
+		if (halt) {
+#endif
+		car.setmotor((int)constrain(recoveryspeed, -255, 255) ,(int)constrain(-recoveryspeed, -255, 255));
+#ifdef DEBUG
+		}
+#endif
+		if(error >= 0.07){
+			blockaheadreturbphase = 0;
+		}
+		return;
+	}
+
 
 	if (sum <  0.07){
 		integral = 0;
