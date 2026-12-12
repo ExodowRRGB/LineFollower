@@ -2,28 +2,27 @@
 #include "setmotor.h"
 #include "HC_SR04.h"
 
-#define lground 40
-#define lline 500
-#define cground 100
-#define cline 550
-#define rground 60
-#define rline 700
+#define lground 61
+#define cground 400
+#define rground 56
+
+#define lline 640
+#define cline 630
+#define rline 610
 
 #ifdef DEBUG
-	float Kp = 75;
-	float Ki = 20;
-	float Kd = 30;
+	float Kp = 130;
+	float Kd = 15;
 	float recoveryspeed = 80;
-	float basespeed = 100;
-	float tau = 0.045;
+	float basespeed = 80;
+	float tau = 0.02;
 	int halt = 0;
 #else
-	#define Kp 75
-	#define Ki 20
-	#define Kd 30
+	#define Kp 30
+	#define Kd 6
 	#define basespeed 80
-	#define recoveryspeed 100
-	#define tau 0.045
+	#define recoveryspeed 80
+	#define tau 0.02
 #endif
 
 int blockaheadreturbphase = 0;
@@ -51,7 +50,7 @@ int isLost = 1;
 int lastSide = 1;
 
 #ifdef DEBUG
-#include "debug/debugdec.inc"
+#include "/home/exodow_rgb/Projects/LineFollower/debugg/debugdec.inc"
 #endif
 
 HC_SR04 ultras;
@@ -61,7 +60,7 @@ void setup(){
 	Serial.begin(115200);
 	Serial.println("Booted up");
 #endif
-	car.init(9,10,6,5,8,7);
+	car.init(9,10,6,5,7,8);
 	irleft.init(A0);
 	ircenter.init(A1);
 	irright.init(A2);
@@ -76,7 +75,7 @@ void setup(){
 
 void loop(){
 #ifdef DEBUG
-	 #include "debug/debloop.inc"
+	 #include "/home/exodow_rgb/Projects/LineFollower/debugg/debloop.inc"
 #endif
 	ultras.tick();
 
@@ -92,24 +91,24 @@ void loop(){
 	error = (R - L) / (float)sum;
  	
 #ifdef DEBUG
-	#include "debloop2.inc"
+	#include "/home/exodow_rgb/Projects/LineFollower/debugg/debloop2.inc"
 #endif
 
-	if(ultras.distance() <= 12.0f ){
+	if(ultras.distance() <= 30.0f  && blockaheadreturbphase == 0){
 		blockaheadreturbphase = 1;
-		integral = 0;
 		derivitate = 0;
 		isLost = 1;
 	}
 	if(blockaheadreturbphase == 1){
-		#ifdef DEBUG
+#ifdef DEBUG
 		if (halt) {
 #endif
 		car.setmotor((int)constrain(recoveryspeed, -255, 255) ,(int)constrain(-recoveryspeed, -255, 255));
 #ifdef DEBUG
 		}
 #endif
-		if (error < 0.07){
+		
+		if (sum < 0.07){
 			blockaheadreturbphase = 2;
 		}
 	return;
@@ -122,7 +121,7 @@ void loop(){
 #ifdef DEBUG
 		}
 #endif
-		if(error >= 0.07){
+		if(sum >= 0.07){
 			blockaheadreturbphase = 0;
 		}
 		return;
@@ -130,7 +129,6 @@ void loop(){
 
 
 	if (sum <  0.07){
-		integral = 0;
 		derivitate = 0;
 		isLost = 1;
 		correction = recoveryspeed * lastSide;
@@ -152,9 +150,8 @@ void loop(){
     }
 	derivitate = derivitate + ( dt / (tau + dt) )* (rawDerivative - derivitate);
 
-	integral = constrain(integral + error * dt, -4.0, 4.0);
 	
-	correction = Kp * error + Ki * integral + Kd * derivitate;
+	correction = Kp * error  + Kd * derivitate;
 
 #ifdef DEBUG
 	if (halt) {

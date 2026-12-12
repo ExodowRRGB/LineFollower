@@ -1,5 +1,5 @@
 BOARD = arduino:avr:uno
-TTY = /dev/rfcomm0 
+TTY = /dev/ttyACM0
 
 compile:
 	arduino-cli compile --fqbn $(BOARD) .

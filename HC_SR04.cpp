@@ -26,7 +26,7 @@ float HC_SR04::distance() {
 
 
 void HC_SR04::tick() {
-	 if (millis() - lastTrigger >= 60) {
+	 if (millis() - lastTrigger >= 20) {
     lastTrigger = millis();
     digitalWrite(trigPin, HIGH);
     delayMicroseconds(10);
