@@ -11,17 +11,19 @@
 #define rline 610
 
 #ifdef DEBUG
-	float Kp = 130;
-	float Kd = 15;
-	float recoveryspeed = 80;
-	float basespeed = 80;
+	float Kp = 30;
+	float Kd = 7;
+	float Ki = 0;
+	float recoveryspeed = 100;
+	float basespeed = 100;
 	float tau = 0.02;
 	int halt = 0;
 #else
-	#define Kp 30
-	#define Kd 6
-	#define basespeed 80
-	#define recoveryspeed 80
+	#define Kp 70
+	#define Kd 15
+	#define Ki 0
+	#define basespeed 100
+	#define recoveryspeed 100
 	#define tau 0.02
 #endif
 
@@ -95,6 +97,7 @@ void loop(){
 #endif
 
 	if(ultras.distance() <= 30.0f  && blockaheadreturbphase == 0){
+		integral = 0;
 		blockaheadreturbphase = 1;
 		derivitate = 0;
 		isLost = 1;
@@ -129,6 +132,7 @@ void loop(){
 
 
 	if (sum <  0.07){
+		integral = 0;
 		derivitate = 0;
 		isLost = 1;
 		correction = recoveryspeed * lastSide;
@@ -150,7 +154,8 @@ void loop(){
     }
 	derivitate = derivitate + ( dt / (tau + dt) )* (rawDerivative - derivitate);
 
-	
+	integral = constrain(integral + error * dt, -16.0, 16.0);
+
 	correction = Kp * error  + Kd * derivitate;
 
 #ifdef DEBUG
